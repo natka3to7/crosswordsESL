@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кроссворд для учеников английского</title>
+    <style>
+        /* ---------- Базовые стили ---------- */
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #1a2b4a;
+            margin-top: 0;
+        }
+        .section {
+            background: #f8faff;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e6edf4;
+        }
+        .section h2 {
+            font-size: 1.2rem;
+            margin-top: 0;
+            color: #2c3e66;
+        }
+        label {
+            font-weight: 600;
+            display: block;
+            margin-top: 10px;
+            margin-bottom: 4px;
+        }
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd9e8;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: white;
+            resize: vertical;
+        }
+        textarea {
+            min-height: 120px;
+        }
+        .btn {
+            background: #4a7cf7;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+            margin-top: 12px;
+            margin-right: 8px;
+        }
+        .btn:hover {
+            background: #3a63c9;
+        }
+        .btn-secondary {
+            background: #e6edf4;
+            color: #1a2b4a;
+        }
+        .btn-secondary:hover {
+            background: #d0dceb;
+        }
+        .btn-success {
+            background: #2ecc71;
+        }
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        .btn-danger {
+            background: #f27a7a;
+        }
+        .btn-danger:hover {
+            background: #d95c5c;
+        }
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+        .btn-warning:hover {
+            background: #d68910;
+        }
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .flex-row > * {
+            flex: 1 1 auto;
+        }
+        .list-select {
+            padding: 10px;
+            border-radius: 30px;
+            border: 1px solid #ccd9e8;
+            font-size: 1rem;
+            background: white;
+            min-width: 200px;
+        }
+        .hidden {
+            display: none !important;
+        }
+        /* ---------- Сетка кроссворда ---------- */
+        .crossword-wrapper {
+            overflow-x: auto;
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+        }
+        #crosswordGrid {
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        #crosswordGrid td {
+            width: 48px;
+            height: 48px;
+            text-align: center;
+            vertical-align: middle;
+            border: 1px solid #b0c4de;
+            background: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        #crosswordGrid td.black {
+            background: #1a2b4a;
+            border-color: #1a2b4a;
+        }
+        #crosswordGrid td input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: transparent;
+            outline: none;
+            padding: 0;
+        }
+        #crosswordGrid td input:focus {
+            background: #e8f0fe;
+            border-radius: 4px;
+        }
+        .cell-number {
+            position: relative;
+            font-size: 0.55rem;
+            font-weight: 400;
+            color: #2c3e66;
+            display: block;
+            text-align: left;
+            line-height: 1;
+            margin-top: -4px;
+            margin-left: 2px;
+        }
+        /* ---------- Подсказки ---------- */
+        .clues-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-top: 10px;
+        }
+        .clues-column {
+            flex: 1 1 200px;
+        }
+        .clues-column h3 {
+            margin: 0 0 8px 0;
+            color: #2c3e66;
+            font-size: 1rem;
+        }
+        .clue-item {
+            font-size: 0.95rem;
+            padding: 3px 0;
+            border-bottom: 1px dashed #e6edf4;
+        }
+        .clue-item strong {
+            color: #4a7cf7;
+            margin-right: 6px;
+        }
+        /* ---------- Ссылка ---------- */
+        .share-link {
+            background: #f0f7ff;
+            padding: 14px;
+            border-radius: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-top: 12px;
+        }
+        .share-link input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #ccd9e8;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            background: white;
+            min-width: 200px;
+        }
+        /* ---------- Адаптив ---------- */
+        @media (max-width: 600px) {
+            #crosswordGrid td {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+            #crosswordGrid td input {
+                font-size: 1.1rem;
+            }
+            .container {
+                padding: 16px;
+            }
+            .btn {
+                padding: 10px 18px;
+                font-size: 0.9rem;
+            }
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .container { box-shadow: none; border: 1px solid #ddd; }
+            #crosswordGrid td { border-color: #555; }
+            #crosswordGrid td.black { background: #000 !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>🧩 Кроссворд по английскому</h1>
+
+    <!-- ========== РАЗДЕЛ УЧИТЕЛЯ (скрывается при открытии по ссылке) ========== -->
+    <div id="teacherSection" class="section no-print">
+        <h2>📝 Ввод списка слов</h2>
+        <label>Название списка (необязательно)</label>
+        <input type="text" id="listName" placeholder="Например: Модуль 1" style="width:100%;">
+
+        <label>Слова и подсказки (каждое с новой строки)</label>
+        <textarea id="wordInput" placeholder="apple – фрукт&#10;cat – домашнее животное&#10;house – здание для жилья"></textarea>
+        <div style="margin-top:6px; font-size:0.9rem; color:#666;">Разделяйте слово и подсказку через «–», «:» или табуляцию.</div>
+
+        <div class="flex-row">
+            <button class="btn" id="generateBtn">🔍 Сгенерировать кроссворд</button>
+            <button class="btn btn-success" id="saveListBtn">💾 Сохранить список</button>
+        </div>
+
+        <div style="margin-top:20px;">
+            <label>Сохранённые списки</label>
+            <div class="flex-row">
+                <select id="savedListsSelect" class="list-select">
+                    <option value="">-- Выберите --</option>
+                </select>
+                <button class="btn btn-secondary" id="loadListBtn">Загрузить</button>
+                <button class="btn btn-danger" id="deleteListBtn">Удалить</button>
+            </div>
+        </div>
+        <div style="margin-top:10px; font-size:0.85rem; color:#666;">Списки хранятся в вашем браузере (localStorage).</div>
+    </div>
+
+    <!-- ========== ОТОБРАЖЕНИЕ КРОССВОРДА ========== -->
+    <div id="crosswordSection" class="section">
+        <h2>🧩 Кроссворд</h2>
+        <div id="crosswordTitle" style="font-weight:600; font-size:1.2rem; margin-bottom:10px;"></div>
+        <div class="crossword-wrapper">
+            <table id="crosswordGrid"></table>
+        </div>
+        <div id="cluesContainer" class="clues-container"></div>
+        <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn btn-secondary no-print" id="showAnswersBtn">👀 Показать ответы</button>
+            <button class="btn btn-secondary no-print" id="hideAnswersBtn">🙈 Скрыть ответы</button>
+            <button class="btn btn-secondary no-print" onclick="window.print()">🖨️ Распечатать</button>
+        </div>
+    </div>
+
+    <!-- ========== ССЫЛКА ДЛЯ УЧЕНИКА ========== -->
+    <div id="shareSection" class="section no-print">
+        <h2>🔗 Поделиться с учеником</h2>
+        <p>Скопируйте ссылку ниже и отправьте её ученику. По ссылке будет открыт этот же кроссворд.</p>
+        <div class="share-link">
+            <input type="text" id="shareLinkInput" readonly value="">
+            <button class="btn btn-success" id="copyLinkBtn">📋 Копировать</button>
+        </div>
+        <div style="margin-top:8px; font-size:0.85rem; color:#666;">
+            Ссылка содержит все слова и подсказки, поэтому она может быть длинной.
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ================================================================
+    //  ВСЯ ЛОГИКА
+    // ================================================================
+
+    // -------- Глобальные переменные --------
+    let currentWords = [];          // массив {word, clue}
+    let currentGrid = null;        // объект {grid, placements, clues, rows, cols}
+    let answerVisible = false;
+
+    // DOM ссылки
+    const wordInput = document.getElementById('wordInput');
+    const listNameInput = document.getElementById('listName');
+    const generateBtn = document.getElementById('generateBtn');
+    const saveListBtn = document.getElementById('saveListBtn');
+    const savedSelect = document.getElementById('savedListsSelect');
+    const loadListBtn = document.getElementById('loadListBtn');
+    const deleteListBtn = document.getElementById('deleteListBtn');
+    const crosswordGrid = document.getElementById('crosswordGrid');
+    const crosswordTitle = document.getElementById('crosswordTitle');
+    const cluesContainer = document.getElementById('cluesContainer');
+    const showAnswersBtn = document.getElementById('showAnswersBtn');
+    const hideAnswersBtn = document.getElementById('hideAnswersBtn');
+    const shareLinkInput = document.getElementById('shareLinkInput');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const teacherSection = document.getElementById('teacherSection');
+
+    // -------- Парсинг ввода --------
+    function parseWordsFromText(text) {
+        const lines = text.split('\n').filter(line => line.trim() !== '');
+        const result = [];
+        for (let line of lines) {
+            // Пробуем разделители: "–", "-", ":", "\t"
+            let parts = null;
+            if (line.includes('–')) parts = line.split('–');
+            else if (line.includes('-')) parts = line.split('-');
+            else if (line.includes(':')) parts = line.split(':');
+            else if (line.includes('\t')) parts = line.split('\t');
+            if (parts && parts.length === 2) {
+                const word = parts[0].trim();
+                const clue = parts[1].trim();
+                if (word && clue) {
+                    result.push({ word, clue });
+                }
+            } else {
+                // Если нет разделителя, считаем, что это слово, а подсказка пустая
+                if (line.trim()) {
+                    result.push({ word: line.trim(), clue: '' });
+                }
+            }
+        }
+        return result;
+    }
+
+    // -------- Сохранение / загрузка списков в localStorage --------
+    function getSavedLists() {
+        try {
+            return JSON.parse(localStorage.getItem('teacherCrosswordLists')) || [];
+        } catch { return []; }
+    }
+
+    function saveListsToStorage(lists) {
+        localStorage.setItem('teacherCrosswordLists', JSON.stringify(lists));
+    }
+
+    function populateSelect() {
+        const lists = getSavedLists();
+        savedSelect.innerHTML = '<option value="">-- Выберите --</option>';
+        lists.forEach((list, idx) => {
+            const opt = document.createElement('option');
+            opt.value = idx;
+            opt.textContent = list.name || `Список ${idx+1}`;
+            savedSelect.appendChild(opt);
+        });
+    }
+
+    // -------- Генерация кроссворда (алгоритм) --------
+    function generateCrossword(words) {
+        if (!words || words.length === 0) return null;
+
+        // Отсортируем по убыванию длины (самые длинные сначала)
+        const sorted = words.slice().sort((a, b) => b.word.length - a.word.length);
+
+        // Сетка: будем хранить как объект с координатами (row, col) -> буква
+        // Для расширения будем использовать динамический массив
+        let grid = {}; // ключ "r,c" -> char
+        let placements = []; // {word, row, col, direction, number}
+        let maxRow = 0, maxCol = 0, minRow = 0, minCol = 0;
+
+        // Функция для проверки возможности размещения слова
+        function canPlace(word, row, col, direction) {
+            const len = word.length;
+            for (let i = 0; i < len; i++) {
+                let r = row, c = col;
+                if (direction === 'horizontal') c += i;
+                else r += i;
+                const key = r + ',' + c;
+                if (grid[key] && grid[key] !== word[i]) return false; // конфликт букв
+                // Проверка соседей (чтобы слова не касались друг друга, кроме как на пересечении)
+                // Для простоты разрешим касание, но для красоты можно добавить проверку
+            }
+            // Проверим, что соседние клетки (вдоль слова) не заняты другими буквами (кроме текущих)
+            // Это упростим, оставим только конфликт букв.
+            return true;
+        }
+
+        function placeWord(word, row, col, direction) {
+            const len = word.length;
+            for (let i = 0; i < len; i++) {
+                let r = row, c = col;
+                if (direction === 'horizontal') c += i;
+                else r += i;
+                grid[r + ',' + c] = word[i];
+                if (r > maxRow) maxRow = r;
+                if (r < minRow) minRow = r;
+                if (c > maxCol) maxCol = c;
+                if (c < minCol) minCol = c;
+            }
+            placements.push({ word, row, col, direction, number: placements.length + 1 });
+        }
+
+        // Размещаем первое слово горизонтально в центре (0,0)
+        if (sorted.length > 0) {
+            const first = sorted[0];
+            placeWord(first.word, 0, 0, 'horizontal');
+            // Сохраним подсказку для первого слова
+            // Позже добавим подсказки
+        }
+
+        // Для остальных слов ищем пересечение с уже размещенными
+        for (let idx = 1; idx < sorted.length; idx++) {
+            const wordObj = sorted[idx];
+            const word = wordObj.word;
+            let placed = false;
+
+            // Перебираем уже размещенные слова
+            for (let p of placements) {
+                // Ищем общие буквы между word и p.word
+                for (let i = 0; i < word.length; i++) {
+                    for (let j = 0; j < p.word.length; j++) {
+                        if (word[i] === p.word[j]) {
+                            // Можем разместить слово так, чтобы буква word[i] совпала с p.word[j] в позиции (p.row, p.col) с учетом направления p
+                            // Вычисляем координаты для буквы p.word[j]
+                            let baseRow = p.row, baseCol = p.col;
+                            if (p.direction === 'horizontal') baseCol += j;
+                            else baseRow += j;
+
+                            // Пробуем разместить новое слово вертикально (если p горизонтальное) или горизонтально (если p вертикальное)
+                            // Чтобы избежать наложения, стараемся использовать перпендикулярное направление
+                            let dir = (p.direction === 'horizontal') ? 'vertical' : 'horizontal';
+                            // Вычисляем позицию для нового слова: буква i должна оказаться на (baseRow, baseCol)
+                            let newRow, newCol;
+                            if (dir === 'vertical') {
+                                newRow = baseRow - i;
+                                newCol = baseCol;
+                            } else {
+                                newRow = baseRow;
+                                newCol = baseCol - i;
+                            }
+                            // Проверяем, можно ли разместить
+                            if (canPlace(word, newRow, newCol, dir)) {
+                                placeWord(word, newRow, newCol, dir);
+                                placed = true;
+                                break;
+                            }
+                            // Если не получилось вертикально, пробуем то же направление, что и у p (но это может вызвать пересечение под углом, но допустим)
+                            // Для простоты попробуем еще и параллельное направление (если пересечение есть)
+                            let dir2 = p.direction;
+                            let newRow2, newCol2;
+                            if (dir2 === 'horizontal') {
+                                newRow2 = baseRow;
+                                newCol2 = baseCol - i;
+                            } else {
+                                newRow2 = baseRow - i;
+                                newCol2 = baseCol;
+                            }
+                            if (canPlace(word, newRow2, newCol2, dir2)) {
+                                placeWord(word, newRow2, newCol2, dir2);
+                                placed = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (placed) break;
+                }
+                if (placed) break;
+            }
+
+            // Если не нашлось пересечения, размещаем горизонтально под всеми
+            if (!placed) {
+                // Найдем самую нижнюю строку + 1
+                let bottomRow = maxRow + 2; // отступ
+                // Проверим, не занято ли место
+                let col = 0;
+                // Просто поищем свободное место слева-направо
+                let found = false;
+                for (let tryRow = bottomRow; tryRow < bottomRow + 3; tryRow++) {
+                    for (let tryCol = minCol; tryCol <= maxCol + word.length + 2; tryCol++) {
+                        if (canPlace(word, tryRow, tryCol, 'horizontal')) {
+                            placeWord(word, tryRow, tryCol, 'horizontal');
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (found) break;
+                }
+                if (!found) {
+                    // Аварийное размещение в новом месте
+                    placeWord(word, maxRow + 2, minCol, 'horizontal');
+                }
+            }
+        }
+
+        // Теперь построим двумерный массив сетки от minRow..maxRow, minCol..maxCol
+        const rows = maxRow - minRow + 1;
+        const cols = maxCol - minCol + 1;
+        const grid2d = Array(rows).fill(null).map(() => Array(cols).fill(''));
+        for (let key in grid) {
+            const [r, c] = key.split(',').map(Number);
+            const rowIdx = r - minRow;
+            const colIdx = c - minCol;
+            if (rowIdx >= 0 && rowIdx < rows && colIdx >= 0 && colIdx < cols) {
+                grid2d[rowIdx][colIdx] = grid[key];
+            }
+        }
+
+        // Создаем массив подсказок и нумерацию
+        const clues = placements.map(p => {
+            return {
+                number: p.number,
+                clue: words.find(w => w.word === p.word)?.clue || '',
+                direction: p.direction === 'horizontal' ? 'По горизонтали' : 'По вертикали',
+                word: p.word
+            };
+        });
+
+        // Упорядочим подсказки: сначала горизонтальные, потом вертикальные
+        const horizontalClues = clues.filter(c => c.direction === 'По горизонтали');
+        const verticalClues = clues.filter(c => c.direction === 'По вертикали');
+
+        return {
+            grid: grid2d,
+            placements: placements,
+            clues: { horizontal: horizontalClues, vertical: verticalClues },
+            rows, cols,
+            minRow, minCol
+        };
+    }
+
+    // -------- Отрисовка кроссворда --------
+    function renderCrossword(crosswordData, title = '') {
+        if (!crosswordData) {
+            crosswordGrid.innerHTML = '<tr><td style="padding:20px; color:#999;">Нет данных для отображения</td></tr>';
+            cluesContainer.innerHTML = '';
+            crosswordTitle.textContent = '';
+            return;
+        }
+
+        const { grid, rows, cols, clues, minRow, minCol, placements } = crosswordData;
+
+        // Построим таблицу
+        let html = '';
+        for (let r = 0; r < rows; r++) {
+            html += '<tr>';
+            for (let c = 0; c < cols; c++) {
+                const cell = grid[r][c];
+                const isBlack = (cell === '');
+                // Определим номер, если клетка является началом слова
+                let number = '';
+                placements.forEach(p => {
+                    const rowIdx = p.row - minRow;
+                    const colIdx = p.col - minCol;
+                    if (p.direction === 'horizontal' && rowIdx === r && colIdx === c) {
+                        number = p.number;
+                    } else if (p.direction === 'vertical' && rowIdx === r && colIdx === c) {
+                        number = p.number;
+                    }
+                });
+
+                if (isBlack) {
+                    html += `<td class="black"></td>`;
+                } else {
+                    const letter = cell;
+                    const hasNumber = number ? `<span class="cell-number">${number}</span>` : '';
+                    // Для интерактива создадим input
+                    html += `<td>
+                                <div style="position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center;">
+                                    ${hasNumber}
+                                    <input type="text" maxlength="1" class="cell-input" data-row="${r}" data-col="${c}" 
+                                           value="${answerVisible ? letter : ''}" 
+                                           style="position:absolute; top:0; left:0; width:100%; height:100%; opacity:${answerVisible ? '0.3' : '1'}; 
+                                                  pointer-events:${answerVisible ? 'none' : 'auto'}; text-transform:uppercase; font-weight:700; font-size:1.4rem;">
+                                </div>
+                             </td>`;
+                }
+            }
+            html += '</tr>';
+        }
+        crosswordGrid.innerHTML = html;
+
+        // Подсказки
+        let cluesHtml = '';
+        if (clues.horizontal.length > 0) {
+            cluesHtml += `<div class="clues-column"><h3>↔ По горизонтали</h3>`;
+            clues.horizontal.forEach(c => {
+                cluesHtml += `<div class="clue-item"><strong>${c.number}.</strong> ${c.clue || '—'}</div>`;
+            });
+            cluesHtml += `</div>`;
+        }
+        if (clues.vertical.length > 0) {
+            cluesHtml += `<div class="clues-column"><h3>↕ По вертикали</h3>`;
+            clues.vertical.forEach(c => {
+                cluesHtml += `<div class="clue-item"><strong>${c.number}.</strong> ${c.clue || '—'}</div>`;
+            });
+            cluesHtml += `</div>`;
+        }
+        cluesContainer.innerHTML = cluesHtml || '<div style="color:#999;">Подсказок нет</div>';
+
+        crosswordTitle.textContent = title || 'Кроссворд';
+    }
+
+    // -------- Основная функция генерации и отображения --------
+    function generateAndDisplay(words, title = '') {
+        if (!words || words.length === 0) {
+            alert('Пожалуйста, введите хотя бы одно слово.');
+            return;
+        }
+        const data = generateCrossword(words);
+        if (!data) {
+            alert('Не удалось создать кроссворд. Попробуйте другие слова.');
+            return;
+        }
+        currentGrid = data;
+        currentWords = words;
+        renderCrossword(data, title);
+        // Обновить ссылку
+        updateShareLink(words);
+        // Сбросить видимость ответов
+        answerVisible = false;
+    }
+
+    // -------- Обновление ссылки для ученика --------
+    function updateShareLink(words) {
+        if (!words || words.length === 0) {
+            shareLinkInput.value = '';
+            return;
+        }
+        // Кодируем массив слов в JSON и в URL
+        const dataStr = JSON.stringify(words);
+        const encoded = encodeURIComponent(dataStr);
+        // Получаем текущий URL без параметров
+        const url = new URL(window.location);
+        url.search = '?data=' + encoded;
+        shareLinkInput.value = url.toString();
+    }
+
+    // -------- Загрузка из URL параметра --------
+    function loadFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        const data = params.get('data');
+        if (data) {
+            try {
+                const decoded = decodeURIComponent(data);
+                const words = JSON.parse(decoded);
+                if (Array.isArray(words) && words.length > 0) {
+                    // Скрыть раздел учителя
+                    teacherSection.classList.add('hidden');
+                    // Генерируем кроссворд
+                    generateAndDisplay(words, 'Кроссворд для ученика');
+                    // Показываем ссылку, но можно скрыть
+                    document.getElementById('shareSection').style.display = 'none'; // не нужно делиться дальше
+                    return true;
+                }
+            } catch (e) {
+                console.warn('Не удалось распарсить данные из URL', e);
+            }
+        }
+        return false;
+    }
+
+    // -------- Обработчики --------
+    generateBtn.addEventListener('click', function() {
+        const text = wordInput.value;
+        const words = parseWordsFromText(text);
+        if (words.length === 0) {
+            alert('Не удалось распознать слова. Убедитесь, что каждая строка содержит слово и подсказку через разделитель.');
+            return;
+        }
+        const name = listNameInput.value.trim() || 'Мой список';
+        generateAndDisplay(words, name);
+    });
+
+    saveListBtn.addEventListener('click', function() {
+        const text = wordInput.value;
+        const words = parseWordsFromText(text);
+        if (words.length === 0) {
+            alert('Нет слов для сохранения.');
+            return;
+        }
+        const name = listNameInput.value.trim() || 'Без названия';
+        const lists = getSavedLists();
+        lists.push({ name, words });
+        saveListsToStorage(lists);
+        populateSelect();
+        alert('Список сохранён!');
+    });
+
+    loadListBtn.addEventListener('click', function() {
+        const idx = parseInt(savedSelect.value);
+        if (isNaN(idx)) return;
+        const lists = getSavedLists();
+        if (idx >= 0 && idx < lists.length) {
+            const list = lists[idx];
+            listNameInput.value = list.name || '';
+            // Заполняем текстовое поле
+            const text = list.words.map(w => `${w.word} – ${w.clue}`).join('\n');
+            wordInput.value = text;
+            // Можно сразу сгенерировать
+            generateAndDisplay(list.words, list.name || '');
+        }
+    });
+
+    deleteListBtn.addEventListener('click', function() {
+        const idx = parseInt(savedSelect.value);
+        if (isNaN(idx)) return;
+        if (!confirm('Удалить этот список?')) return;
+        const lists = getSavedLists();
+        if (idx >= 0 && idx < lists.length) {
+            lists.splice(idx, 1);
+            saveListsToStorage(lists);
+            populateSelect();
+            alert('Список удалён.');
+        }
+    });
+
+    showAnswersBtn.addEventListener('click', function() {
+        answerVisible = true;
+        if (currentGrid) {
+            renderCrossword(currentGrid, crosswordTitle.textContent);
+        }
+    });
+
+    hideAnswersBtn.addEventListener('click', function() {
+        answerVisible = false;
+        if (currentGrid) {
+            renderCrossword(currentGrid, crosswordTitle.textContent);
+        }
+    });
+
+    copyLinkBtn.addEventListener('click', function() {
+        const link = shareLinkInput.value;
+        if (!link) {
+            alert('Сначала сгенерируйте кроссворд.');
+            return;
+        }
+        navigator.clipboard.writeText(link).then(() => {
+            alert('Ссылка скопирована!');
+        }).catch(() => {
+            // fallback
+            shareLinkInput.select();
+            document.execCommand('copy');
+            alert('Ссылка скопирована!');
+        });
+    });
+
+    // Инициализация
+    populateSelect();
+
+    // Если есть параметр в URL, загружаем его
+    if (!loadFromURL()) {
+        // Иначе показываем пример
+        const exampleWords = [
+            { word: 'apple', clue: 'фрукт' },
+            { word: 'cat', clue: 'домашнее животное' },
+            { word: 'house', clue: 'здание для жилья' },
+            { word: 'teacher', clue: 'учитель' }
+        ];
+        // Заполним поле ввода примером
+        wordInput.value = exampleWords.map(w => `${w.word} – ${w.clue}`).join('\n');
+        // Генерируем автоматически для демонстрации
+        generateAndDisplay(exampleWords, 'Пример');
+    }
+
+    // При изменении ввода не обновляем автоматически, только по кнопке
+</script>
+</body>
+</html>
